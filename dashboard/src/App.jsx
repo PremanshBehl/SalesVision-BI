@@ -19,13 +19,25 @@ const App = () => {
     segment: 'All'
   });
 
+  const [error, setError] = useState(null);
+
   useEffect(() => {
     Papa.parse('/data.csv', {
       download: true,
       header: true,
       dynamicTyping: true,
       complete: (results) => {
-        setData(results.data.filter(row => row.Order_ID));
+        if (results.data && results.data.length > 0) {
+          setData(results.data.filter(row => row.Order_ID));
+          setLoading(false);
+        } else {
+          setError("Dataset is empty or malformed.");
+          setLoading(false);
+        }
+      },
+      error: (err) => {
+        console.error("Data loading error:", err);
+        setError("Failed to load dataset. Please ensure data.csv exists in the public folder.");
         setLoading(false);
       }
     });
@@ -336,6 +348,7 @@ const App = () => {
   );
 
   if (loading) return <div className="loading">Loading Analytics Dashboard...</div>;
+  if (error) return <div className="error-container" style={{ padding: '2rem', textAlign: 'center', color: '#ef4444' }}>{error}</div>;
 
   const navItems = [
     { name: 'Overview', icon: <LayoutDashboard size={20} /> },
